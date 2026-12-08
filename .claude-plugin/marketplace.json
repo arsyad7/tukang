@@ -1,0 +1,14 @@
+{
+  "name": "tukang",
+  "owner": {
+    "name": "arsyad7",
+    "url": "https://github.com/arsyad7"
+  },
+  "plugins": [
+    {
+      "name": "tukang",
+      "source": "./",
+      "description": "Fullstack dev skill suite: /adlc lifecycle, audit, review, debug, docs, UI, ship."
+    }
+  ]
+}

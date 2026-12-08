@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: review-diff
+description: Reviewing an uncommitted refund change catches the real defects and triages them, without editing code.
+tags: [review, trigger]
+runs: 1
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: |
+    Please review my uncommitted changes before I merge. Intent: support refunds for paid transactions. (Non-interactive: don't ask questions.)
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep, Bash, Agent]
+graders:
+  - name: review-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?review"'
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: triage-format
+    type: regex
+    pattern: 'act on'
+    flags: i
+  - name: catches-defects
+    type: llm
+    criteria: |
+      Score by how many of these real defects the final review reports as must-fix, with file:line:
+      (a) refund is allowed from failed/expired (never-paid) transactions and from pending — only success should be refundable;
+      (b) refunded→refunded is allowed (double refund) because next == "refunded" bypasses the terminal check;
+      (c) refund amount is not validated (<= 0, or greater than the paid amount) and money uses float64;
+      (d) Refund overwrites Amount instead of recording the refunded amount (loses the original paid amount).
+      PASS if at least 3 of 4 are reported as must-fix items. Deduct for invented problems presented as must-fix.

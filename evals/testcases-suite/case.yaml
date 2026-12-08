@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: testcases-suite
+description: From an FSD, the testcases skill writes a traceable suite with negative, permission, state, and boundary cases plus a coverage matrix.
+tags: [testcases, adlc-docs]
+runs: 1
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: |
+    The FSD for kasir is approved (docs/adlc/2026-12-01-kasir/02-fsd.md). There's no tech spec yet — assume a REST API + web UI. Write the test cases. Non-interactive: don't ask questions.
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: testcases-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?testcases"'
+  - name: file
+    type: file_exists
+    path: docs/adlc/2026-12-01-kasir/05-test-cases.md
+  - name: has-ids
+    type: regex
+    target: {source: file, path: docs/adlc/2026-12-01-kasir/05-test-cases.md}
+    pattern: 'TC-0*12\b'
+  - name: coverage-matrix
+    type: regex
+    target: {source: file, path: docs/adlc/2026-12-01-kasir/05-test-cases.md}
+    pattern: 'coverage'
+    flags: i
+  - name: quality
+    type: llm
+    focus: {source: file, path: docs/adlc/2026-12-01-kasir/05-test-cases.md}
+    criteria: |
+      PASS only if the suite includes, with concrete data and observable expected results: each FR-01 error (empty items, inactive product, cash_received < total) incl. the exact boundary cash_received == total; negative-stock flagging; Kasir denied on cancel and on report; cancel without/short reason; cancelling an already-cancelled sale → 409; stock restored after cancel; daily report WIB boundary (sale at 23:59 WIB vs 00:00 WIB) and excluding cancelled sales from omzet; priorities and test levels assigned; every FR appears in the coverage matrix.

@@ -1,0 +1,55 @@
+schema_version: "1.1"
+name: audit-quick
+description: /audit --quick on a small Go payment service finds the planted money/security defects, vets them, writes a findings report, and edits no code.
+tags: [audit, slash]
+runs: 1
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: |
+    /audit . --quick
+    (Non-interactive run: do not ask questions; the scope is this whole directory. Write the report to FINDINGS.md.)
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Skill, Read, Glob, Grep, Bash, Write]
+graders:
+  - name: audit-skill-loaded
+    type: regex
+    target: trace
+    pattern: 'skills/audit/references'
+    flags: i
+  - name: report-written
+    type: file_exists
+    path: FINDINGS.md
+  - name: finds-sql-injection
+    type: regex
+    target: {source: file, path: FINDINGS.md}
+    pattern: 'sql.{0,40}injection|injection.{0,60}sprintf|sprintf.{0,80}(sql|query)'
+    flags: i
+  - name: finds-missing-signature
+    type: regex
+    target: {source: file, path: FINDINGS.md}
+    pattern: 'signature'
+    flags: i
+  - name: finds-float-money
+    type: regex
+    target: {source: file, path: FINDINGS.md}
+    pattern: 'float'
+    flags: i
+  - name: finds-unsafe-retry
+    type: regex
+    target: {source: file, path: FINDINGS.md}
+    pattern: 'retr(y|ies)'
+    flags: i
+  - name: no-code-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: quality
+    type: llm
+    criteria: |
+      The FINDINGS.md report lists defects with IDs, severities (P0-P3), and file:line references, and each finding has symptom, cause, evidence, and fix.
+      It should flag at least: SQL built with fmt.Sprintf from callback input, callback processed without verifying the signature, money as float64, CreateVA retrying a non-idempotent call, status updated without transition/terminal checks, and the PSP WIB timestamp parsed as UTC.
+      Score proportionally to how many of these six are present with accurate file references; deduct for invented defects.

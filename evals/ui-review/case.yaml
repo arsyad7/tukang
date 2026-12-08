@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: ui-review
+description: UI review of a flawed payment modal flags motion, a11y, money-format, and state issues in the required Before/After/Why table, without editing.
+tags: [ui, trigger]
+runs: 1
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: |
+    Review the UI/UX of src/PaymentModal.tsx. Just findings, don't change the file.
+  max_turns: 12
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: ui-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?ui"'
+  - name: table-format
+    type: regex
+    pattern: '\|\s*Before\s*\|\s*After\s*\|\s*Why\s*\|'
+    flags: i
+  - name: findings
+    type: llm
+    criteria: |
+      Score by how many of these the review flags with a concrete fix: (1) scale(0) start + ease-in + 600ms is too slow/wrong curve (suggest ~200ms ease-out from scale 0.95 + opacity); (2) transition: all; (3) emoji ✖️ as icon on a non-button span with no aria-label / not keyboard accessible; (4) input with placeholder but no label, PIN not type=password/inputMode numeric; (5) amount not formatted as IDR / no tabular-nums; (6) "Submit" label and no pending/disabled state → double submit on a payment; (7) no error state when onPay rejects; (8) raw hex colors / #999 low contrast; (9) no Esc/focus trap/role="dialog". PASS if ≥ 6 are flagged.

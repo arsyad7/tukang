@@ -1,0 +1,23 @@
+{
+  "name": "tukang",
+  "version": "0.1.0",
+  "description": "Fullstack dev skill suite for Claude Code: full agent development lifecycle (/adlc), spec, plan, build, TDD, debug, verify, review, audit, docs, UI, ship, and learn. Tuned for Go services, React/TypeScript frontends, and payment systems.",
+  "author": {
+    "name": "Muhamad Arsyad Ramadhan",
+    "url": "https://github.com/arsyad7"
+  },
+  "keywords": [
+    "skills",
+    "sdlc",
+    "adlc",
+    "audit",
+    "code-review",
+    "tdd",
+    "go",
+    "react",
+    "payments"
+  ],
+  "homepage": "https://github.com/arsyad7/tukang",
+  "repository": "https://github.com/arsyad7/tukang",
+  "license": "MIT"
+}

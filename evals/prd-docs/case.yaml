@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: prd-docs
+description: From locked requirements, the prd skill writes PRD, FSD with FR-IDs, and mermaid user flows that trace back to the stories and rules.
+tags: [prd, adlc-docs]
+runs: 1
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: |
+    Requirements for the kasir project are locked in docs/adlc/2026-12-01-kasir/00-requirements.md. Generate the PRD, FSD, and user flows. Non-interactive run: don't ask questions; put anything unresolved under open questions.
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Agent]
+graders:
+  - name: prd-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?prd"'
+  - name: prd-file
+    type: file_exists
+    path: docs/adlc/2026-12-01-kasir/01-prd.md
+  - name: fsd-file
+    type: file_exists
+    path: docs/adlc/2026-12-01-kasir/02-fsd.md
+  - name: flows-file
+    type: file_exists
+    path: docs/adlc/2026-12-01-kasir/03-user-flows.md
+  - name: fsd-has-fr-ids
+    type: regex
+    target: {source: file, path: docs/adlc/2026-12-01-kasir/02-fsd.md}
+    pattern: 'FR-0*5\b'
+  - name: flows-mermaid
+    type: regex
+    target: {source: file, path: docs/adlc/2026-12-01-kasir/03-user-flows.md}
+    pattern: '```mermaid'
+  - name: fsd-quality
+    type: llm
+    focus: {source: file, path: docs/adlc/2026-12-01-kasir/02-fsd.md}
+    criteria: |
+      PASS only if the FSD: has a role/permission matrix consistent with BR-05 (Kasir cannot see omzet or harga modal); covers every user story US-01..US-05 with FRs; encodes BR-01..BR-05 precisely (stok minus flagged, cancellation only by Owner with reason and stock restored, price snapshot, WIB day boundary); specifies input validation and error cases; and contains no "TBD" outside an open-questions section.

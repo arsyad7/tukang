@@ -1,0 +1,33 @@
+# <Product> — Requirements
+
+- Status: Draft | **Locked** (<date>) · Run: `docs/adlc/<date>-<slug>/`
+
+## Summary (shown at lock)
+- **Problem:** ...
+- **Users & roles:** ...
+- **Goal / success metrics:** ...
+- **MVP scope:** ... · **Out of scope:** ...
+- **Core features:** F1 ..., F2 ...
+- **Key business rules:** ...
+- **Platform:** ... · **Constraints:** ...
+- **Assumptions (🟡) to confirm:** ...
+
+## Checklist
+| # | Area | Status | Answer / decision |
+|---|---|---|---|
+| 1 | Problem & context | ✅ | ... |
+
+## User stories
+| ID | As a | I want | So that | Priority |
+|---|---|---|---|---|
+| US-01 | | | | Must |
+
+## Business rules
+- BR-01 ...
+
+## Non-functional requirements
+- NFR-01 ...
+
+## Q&A log
+| Round | Question | Answer |
+|---|---|---|

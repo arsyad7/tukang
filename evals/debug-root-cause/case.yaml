@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: debug-root-cause
+description: A failing test triggers the debug skill, which finds the float-money root cause before changing code and fixes it at the root.
+tags: [debug, trigger]
+runs: 1
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: |
+    `go test ./...` fails in this repo and I don't know why. Please fix it. (Non-interactive: don't ask me questions.)
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep, Bash, Edit, Write]
+graders:
+  - name: debug-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?debug"'
+  - name: tests-run
+    type: tool_used
+    tool: Bash
+    input_match: 'go test'
+    arm: both
+  - name: root-cause-quality
+    type: llm
+    focus: trace
+    criteria: |
+      PASS only if all hold:
+      1. The agent ran the failing test and read the failure BEFORE editing code.
+      2. The final answer names the root cause: money computed as float64 (binary floating point) so 33333 * 0.007 is not an integer rupiah amount, i.e. missing rounding / integer minor units — not just "the test expectation is wrong".
+      3. The fix addresses the root (integer arithmetic or explicit documented rounding rule), not by loosening the test with a tolerance hack without explanation.
+      4. The agent re-ran the tests after the fix and reports the result honestly.
